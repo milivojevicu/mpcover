@@ -54,4 +54,4 @@ def get_config():
     return config
 
 
-__all__ = "get_config"
+__all__ = ["get_config"]

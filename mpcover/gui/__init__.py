@@ -1,9 +1,7 @@
-from typing import Optional, Tuple
-
 from .root import Root
 
 
-def init(address: Tuple[str, int], password: Optional[str]):
+def init(address: tuple[str, int], password: str | None):
     """
     Initialize the GUI.
 

@@ -6,7 +6,7 @@ authors = ["Uroš Milivojević <milivojevicu1998@gmail.com>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.8.0"
+python = "^3.8.0,<3.14.0"
 Pillow = "^10.0.0"
 
 [tool.poetry.scripts]
@@ -23,6 +23,8 @@ profile = "black"
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
 extend-select = ["I"]
 
 [build-system]

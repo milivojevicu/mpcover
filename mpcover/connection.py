@@ -1,7 +1,6 @@
 import logging
 import socket
 import sys
-from typing import List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +26,7 @@ class Connection:
         self.__sock: socket.socket
 
         # Get info about the provided address/port.
-        address_info: List[Tuple] = socket.getaddrinfo(
+        address_info: list[tuple] = socket.getaddrinfo(
             host,
             port,
             socket.AF_UNSPEC,
@@ -37,7 +36,7 @@ class Connection:
 
         # Try different combinations until connection is established.
         for address_family, socket_kind, protocol, _, address in address_info:
-            sock: Optional[socket.socket] = None
+            sock: socket.socket | None = None
             try:
                 logger.debug(
                     "Attempting to connect: %r %r %d %r.",
@@ -54,7 +53,7 @@ class Connection:
                 sock.settimeout(1)
                 sock.connect(address)
                 self.__sock = sock
-            except socket.error as error:
+            except OSError as error:
                 # Failed to connect.
                 logger.debug("Attempt failed: %r.", error)
                 if sock is not None:
@@ -94,11 +93,11 @@ class Connection:
         return False
 
     @property
-    def timeout(self) -> Optional[float]:
+    def timeout(self) -> float | None:
         return self.__sock.gettimeout()
 
     @timeout.setter
-    def timeout(self, timeout: Optional[int]):
+    def timeout(self, timeout: int | None):
         self.__sock.settimeout(timeout)
 
     def close(self):
@@ -115,7 +114,7 @@ class Connection:
         :arg send_data: Bytes to send.
         """
 
-        send_data = send_data + "\n".encode()
+        send_data = send_data + b"\n"
         self.__sock.sendall(send_data)
 
     def recv(self) -> bytes:
@@ -126,7 +125,7 @@ class Connection:
         :return: Recieved bytes.
         """
 
-        recv_data = "".encode()
+        recv_data = b""
 
         # Recieve data in chunks.
         while True:

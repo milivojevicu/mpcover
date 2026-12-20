@@ -3,7 +3,7 @@ import io
 import tkinter as tk
 from logging import getLogger
 from multiprocessing import Process, Queue
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from PIL import Image, ImageTk
 
@@ -40,7 +40,7 @@ class Root(tk.Tk):
         command.
     """
 
-    def __init__(self, address: Tuple[str, int], password: Optional[str]):
+    def __init__(self, address: tuple[str, int], password: str | None):
         super().__init__()
 
         config: configparser.ConfigParser = get_config()
@@ -87,9 +87,9 @@ class Root(tk.Tk):
         # resizing from lowering the quality of the image by always using
         # the original image when resizing instead of the displayed one.
         # Always first resized for better performance with rapid window size changes.
-        self.__album_art_original: Optional[Image.Image] = None
+        self.__album_art_original: Image.Image | None = None
         # Image rescaled for window size.
-        self.__album_art: Optional[ImageTk.PhotoImage] = None
+        self.__album_art: ImageTk.PhotoImage | None = None
         # Queue for passing changes from the album process.
         self.__album_queue: Queue = Queue()
         # Album name. Used for tracking when the album changes to trigger
@@ -160,7 +160,7 @@ class Root(tk.Tk):
             return
 
         # Get album of the currently playing song.
-        current_song_data: Dict[str, Any] = self.__controler.currentsong()
+        current_song_data: dict[str, Any] = self.__controler.currentsong()
         if "Album" not in current_song_data:
             # Song does not have an Album tag, just give up... for now?
             logger.debug("Current song does not have an album tag, giving up...")
@@ -176,7 +176,7 @@ class Root(tk.Tk):
         logger.debug("Getting new album art.")
 
         # Get album art from MPD.
-        data: Optional[bytes] = self.__controler.albumart()
+        data: bytes | None = self.__controler.albumart()
         if data is not None:
             # Open as Pillow image.
             self.__album_art_original = Image.open(io.BytesIO(data))
@@ -192,7 +192,7 @@ class Root(tk.Tk):
         # Display the new album art.
         self.__display_album_art()
 
-    def __display_album_art(self, event: Optional[tk.Event] = None):
+    def __display_album_art(self, event: tk.Event | None = None):
         """
         Displays album art. Called by `get_album_art` and by `tkinter` on
         window resize.

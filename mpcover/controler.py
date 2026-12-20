@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import re
 import sys
+from collections.abc import Callable, Iterable
 from multiprocessing import Queue
-from typing import Callable, Dict, Iterable, List, Optional, Tuple, Union
 
 from .connection import Connection
 
@@ -41,12 +41,12 @@ class Controler:
     RE_INTEGER = re.compile("^[0-9]+$")
     RE_FLOATING = re.compile("^[0-9.]+$")
 
-    def __init__(self, connection: Connection, password: Optional[str] = None):
+    def __init__(self, connection: Connection, password: str | None = None):
         self.__connection = connection
         self.__password = password
 
         self.__mpd_version = self.__connection.recv()[7:-1].decode()
-        logging.info("MPD %s", self.__mpd_version)
+        logger.info("MPD %s", self.__mpd_version)
         self.__auth()
 
     def __del__(self):
@@ -106,7 +106,7 @@ class Controler:
         # Set default value of respnse to an empty string,
         # equates it with getting no respnose from `recv`
         # in case of broken pipe.
-        response = "".encode("UTF-8")
+        response = b""
         while attempts < 3:
             try:
                 # Send command to MPD.
@@ -134,7 +134,7 @@ class Controler:
 
         yield from self.__parse_response(response)
 
-    def __parse_item(self, item: bytes) -> Tuple[str, Union[str, int, float, bytes]]:
+    def __parse_item(self, item: bytes) -> tuple[str, str | int | float | bytes]:
         """
         Generic parser for single items from a response.
 
@@ -160,7 +160,7 @@ class Controler:
 
         return match.group(1), value
 
-    def parse_items(self, items: List[bytes]) -> Dict[str, Union[str, int, float, bytes]]:
+    def parse_items(self, items: list[bytes]) -> dict[str, str | int | float | bytes]:
         """
         Generic response item parser.
 
@@ -265,7 +265,7 @@ class Controler:
         :return: Dictionary with information about the currently active song (`Dict[str, Union[str, int]]`).
         """
 
-    def albumart(self, path: Optional[str] = None) -> Optional[bytes]:
+    def albumart(self, path: str | None = None) -> bytes | None:
         """
         Get album art. MPD looks for a `cover.[png|jpg|tiff|bmp]` file.
 
