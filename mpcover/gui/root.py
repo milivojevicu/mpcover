@@ -28,8 +28,8 @@ class Root(tk.Tk):
     :var canvas_width: Width of the canvas. Updated with window resize events.
     :var canvas_height: Height of the canvas. Updated with window resize events.
 
-    :var album_art_original: Album art originally downloaded from MPD, resized
-        to 512x512 if larger then that.
+    :var album_art_original: Album art downloaded from MPD, resized when
+        needed using the ``image_size`` setting in the ``[other]`` section.
     :var album_art: Album art displayed on the canvas.
     :var album_queue: Queue used for communication between the main GUI process
         and the player change monitoring process.
